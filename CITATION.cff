@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use prisma-ris-dedup in a systematic review or bibliometric workflow, please cite it using this metadata."
+title: "prisma-ris-dedup: Multi-Database Citation Deduplication and PRISMA 2020 Reporting Pipeline"
+version: 0.1.0
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup"
+authors:
+  - family-names: "Eissawy"
+    given-names: "Abdelrahman Ibrahim"
+    affiliation: "Faculty of Pharmacy, Alamein International University, Egypt"
+keywords:
+  - systematic review
+  - meta-analysis
+  - PRISMA 2020
+  - Rayyan
+  - reference deduplication
+  - evidence synthesis
