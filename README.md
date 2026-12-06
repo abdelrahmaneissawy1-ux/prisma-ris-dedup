@@ -3,6 +3,7 @@
 [![CI](https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup/actions/workflows/ci.yml/badge.svg)](https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](pyproject.toml)
+[![DOI](https://zenodo.org/badge/github/1485999759.svg)](https://doi.org/10.5281/zenodo.24899310)
 
 `prisma-ris-dedup` is a zero-dependency Python library and command-line tool that parses raw bibliographic exports from PubMed (`.nbib` / `.medline` / `.csv`), Scopus (`.ris` / `.csv`), Embase (`.ris`), and Cochrane CENTRAL (`.ris` / `.csv`), removes duplicate records through a 4-stage cascade, enriches surviving citations into a merged Golden Record, exports screening-ready files for Rayyan and Zotero/EndNote, and writes an exact PRISMA 2020 Identification report.
 
