@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: python -m pip install -e .
+      - name: Run unit and integration test suite
+        run: python -m unittest discover -s tests -v
+      - name: Verify CLI multi-database pipeline
+        run: >
+          prisma-dedup run
+          examples/pubmed_sample.nbib
+          examples/scopus_sample.ris
+          examples/embase_sample.ris
+          examples/cochrane_sample.csv
+          --rayyan-csv /tmp/rayyan.csv
+          --ris-out /tmp/dedup.ris
+          --prisma-report /tmp/prisma.md
+          --audit-json /tmp/audit.json
