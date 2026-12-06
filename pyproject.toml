@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prisma-ris-dedup"
+version = "0.1.0"
+description = "Multi-database reference deduplication, Golden Record metadata synthesis, Rayyan export, and PRISMA 2020 accounting for systematic reviews."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+  {name = "Abdelrahman Ibrahim Eissawy", email = "abdelrahman.eissawy1@gmail.com"}
+]
+keywords = [
+  "systematic-review",
+  "meta-analysis",
+  "prisma-2020",
+  "rayyan",
+  "bibliometrics",
+  "deduplication",
+  "pubmed",
+  "ris"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Scientific/Engineering :: Medical Science Apps."
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+prisma-dedup = "prisma_ris_dedup.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup"
+Repository = "https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup"
+Issues = "https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
