@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>prisma-ris-dedup | Systematic Review Reference Deduplicator &amp; PRISMA 2020</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+    .header-inner, .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .container { padding: 1.25rem 1.5rem 3rem; }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--primary); }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--muted); }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.8rem; }
+    .pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .pill.privacy { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f3d0; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+    }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: block; }
+    input[type="number"] {
+      margin-top: 0.25rem;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      width: 110px;
+    }
+    .btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.65rem;
+      padding: 1.25rem;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 1rem;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.85rem;
+      background: #fcfdff;
+    }
+    .metric-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .metric-val { font-size: 1.35rem; font-weight: 700; margin-top: 0.15rem; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.5rem 0.65rem; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    .prisma-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 680px;
+      margin: 0.75rem auto;
+    }
+    .flow-box {
+      border: 1.5px solid var(--primary);
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #eff6ff;
+      font-size: 0.88rem;
+    }
+    .flow-arrow { text-align: center; font-weight: 700; color: var(--primary); }
+    .hidden { display: none; }
+    .footer-note { font-size: 0.8rem; color: var(--muted); margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>prisma-ris-dedup</h1>
+        <p class="subtitle">Multi-Database Systematic Review Deduplication (.nbib, .ris, .csv), Rayyan Export &amp; PRISMA 2020</p>
+      </div>
+      <div class="badges">
+        <span class="pill privacy">100% In-Browser (Unpublished Searches Stay Private)</span>
+        <a class="pill" href="https://doi.org/10.5281/zenodo.24899311" target="_blank" rel="noopener">DOI: 10.5281/zenodo.24899311</a>
+        <a class="pill" href="https://github.com/abdelrahmaneissawy1-ux/prisma-ris-dedup" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>1. Upload Database Exports (PubMed, Scopus, Embase, Cochrane)</h2>
+      <div class="dropzone">
+        <input type="file" id="file-input" multiple accept=".ris,.nbib,.medline,.txt,.csv" onchange="handleFiles(event)" />
+        <p style="margin:0.5rem 0 0;font-size:0.85rem;color:var(--muted);">
+          Select multiple <code>.nbib</code>, <code>.ris</code>, or <code>.csv</code> files at once, or test immediately with the built-in oncology cohort:
+        </p>
+      </div>
+      <div class="controls">
+        <label>Fuzzy Title Threshold
+          <input type="number" id="fuzzy-th" min="0.80" max="1.00" step="0.01" value="0.94" />
+        </label>
+        <label>Manual Review Threshold
+          <input type="number" id="review-th" min="0.75" max="0.99" step="0.01" value="0.88" />
+        </label>
+        <label style="display:flex;align-items:center;gap:0.4rem;padding-bottom:0.4rem;cursor:pointer;">
+          <input type="checkbox" id="keep-conf" checked />
+          Keep Conference Abstracts Distinct from Journal Articles (Cochrane Guidance)
+        </label>
+        <button class="btn btn-primary" onclick="runBuiltInDemo()">Load 4-Database Disulfidptosis Demo</button>
+      </div>
+    </div>
+
+    <div id="results-area" class="hidden">
+      <div class="card">
+        <h2>2. PRISMA 2020 Identification Summary &amp; Exports</h2>
+        <div class="metrics-grid" id="summary-cards"></div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <button class="btn btn-primary" onclick="downloadFile('rayyan')">Download Rayyan-Ready CSV</button>
+          <button class="btn" onclick="downloadFile('ris')">Download Unified RIS (.ris)</button>
+          <button class="btn" onclick="downloadFile('prisma')">Download PRISMA 2020 Report (.md)</button>
+        </div>
+        <div class="prisma-flow" id="prisma-diagram"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Stage Breakdown &amp; Borderline Audit Pairs</h2>
+        <div class="table-wrap" id="stage-table"></div>
+        <div class="table-wrap" id="borderline-table" style="margin-top:1rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Deduplicated Golden Records Preview</h2>
+        <div class="table-wrap" id="records-preview"></div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      <strong>Methodological References:</strong> PRISMA 2020 (Page et al., <em>BMJ</em> 2021;372:n71), Bramer et al. (<em>J Med Libr Assoc</em> 2016;104:240-243), Hair et al. ASySD (<em>BMC Biol</em> 2023;21:189), and Cochrane Handbook v6.4 (2023). Created by Abdelrahman Ibrahim Eissawy (Alamein International University).
+    </p>
+  </main>
+
+  <script>
+    function normDoi(raw) {
+      if (!raw) return "";
+      let s = raw.trim().replace(/\s*\[doi\]\s*$/i, "").replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*|doi\.org\/)/i, "").trim();
+      s = s.replace(/[.,;)>\]\s]+$/, "").toLowerCase().split(/\s+/)[0];
+      return /^10\.\d{4,9}\/\S+$/.test(s) ? s : "";
+    }
+    function normPmid(raw) {
+      if (!raw) return "";
+      const m = String(raw).match(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d{4,10})/);
+      if (m) return m[1];
+      const s = String(raw).replace(/^pmid\s*:\s*/i, "").trim();
+      return /^\d{4,10}$/.test(s) ? s : "";
+    }
+    function normTitle(raw) {
+      if (!raw) return "";
+      let s = raw.replace(/<[^>]+>/g, " ").replace(/\s*\[(article in [^\]]+|translated from [^\]]+)\]\s*\.?$/i, "").trim();
+      if (s.startsWith("[") && s.endsWith("]")) s = s.slice(1, -1);
+      return s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+    const ROMAN = {i:"1",ii:"2",iii:"3",iv:"4",v:"5",vi:"6"};
+    function partMarkers(t) {
+      const s = (t || "").toLowerCase();
+      const out = [];
+      const re = /\b(part|phase|study|trial|section|paper)\s+(i{1,3}|iv|vi?|v|\d+)\b/g;
+      let m;
+      while ((m = re.exec(s)) !== null) out.push(m[1] + ":" + (ROMAN[m[2]] || m[2]));
+      return out.sort().join("|");
+    }
+    function noticeMarkers(t) {
+      const s = (t || "").toLowerCase();
+      const out = [];
+      const re = /\b(erratum|corrigendum|retraction|retracted|withdrawn|comment on|reply to|author response)\b/g;
+      let m;
+      while ((m = re.exec(s)) !== null) out.push(m[1]);
+      return Array.from(new Set(out)).sort().join("|");
+    }
+    function hasConflict(a, b) {
+      const pa = partMarkers(a), pb = partMarkers(b);
+      if (pa !== pb && (pa || pb)) return true;
+      return noticeMarkers(a) !== noticeMarkers(b);
+    }
+    function firstSurname(authors) {
+      if (!authors || !authors.length) return "";
+      const f = authors[0].normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim();
+      let sur = "";
+      if (f.includes(",")) sur = f.split(",")[0].trim();
+      else {
+        const toks = f.split(/\s+/).map(x => x.replace(/[.,]/g, "")).filter(Boolean);
+        if (!toks.length) return "";
+        sur = (toks.length >= 2 && /^[A-Z]{1,3}$/.test(toks[toks.length - 1])) ? toks[0] : toks[toks.length - 1];
+      }
+      return sur.toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+    function bigrams(s) {
+      const arr = [];
+      for (let i = 0; i < s.length - 1; i++) arr.push(s.slice(i, i + 2));
+      return arr;
+    }
+    function diceSim(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const ba = bigrams(a), bb = bigrams(b);
+      const counts = new Map();
+      ba.forEach(x => counts.set(x, (counts.get(x) || 0) + 1));
+      let inter = 0;
+      bb.forEach(x => { const c = counts.get(x) || 0; if (c > 0) { inter++; counts.set(x, c - 1); } });
+      return (2 * inter) / (ba.length + bb.length);
+    }
+
+    function inferDb(name) {
+      const lc = name.toLowerCase();
+      for (const k of ["pubmed","medline","scopus","embase","cochrane","wos"]) {
+        if (lc.includes(k)) return k === "wos" ? "Web of Science" : k.charAt(0).toUpperCase() + k.slice(1);
+      }
+      return name.replace(/\.[^.]+$/, "");
+    }
+
+    function parseRis(text, db) {
+      const recs = [];
+      let cur = {}, last = null, idx = 0;
+      const flush = () => {
+        const title = (cur.TI || cur.T1 || []).join(" ").trim();
+        if (!title && !(cur.DO || []).length) { cur = {}; last = null; return; }
+        idx++;
+        const sp = (cur.SP || []).join(" ").trim(), ep = (cur.EP || []).join(" ").trim();
+        let doi = "";
+        for (const c of [...(cur.DO||[]), ...(cur.DI||[]), ...(cur.UR||[])]) { doi = normDoi(c); if (doi) break; }
+        let pmid = "";
+        for (const c of (cur.PM || [])) { pmid = normPmid(c); if (pmid) break; }
+        const ty = (cur.TY || []).join(" ").toUpperCase();
+        const m3 = [...(cur.M3||[]), ...(cur.N1||[])].join(" ").toLowerCase();
+        const pubType = (ty.includes("CONF") || ty.includes("CPAPER") || m3.includes("conference abstract")) ? "conference" : "journal";
+        const ym = ((cur.PY || cur.Y1 || cur.DA || []).join(" ")).match(/\b(19\d\d|20\d\d)\b/);
+        recs.push({
+          id: `${db}:${idx}`, db, title,
+          authors: (cur.AU || cur.A1 || []),
+          year: ym ? parseInt(ym[1], 10) : null,
+          journal: (cur.JO || cur.JF || cur.T2 || []).join(" ").trim(),
+          volume: (cur.VL || []).join(" ").trim(),
+          issue: (cur.IS || []).join(" ").trim(),
+          pages: sp && ep ? `${sp}-${ep}` : sp,
+          doi, pmid,
+          abstract: (cur.AB || cur.N2 || []).join(" ").trim(),
+          keywords: (cur.KW || []),
+          pubType, sources: [db]
+        });
+        cur = {}; last = null;
+      };
+      text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(line => {
+        if (!line.trim()) return;
+        const m = line.match(/^([A-Z0-9]{2})\s{2}-\s?(.*)$/);
+        if (m) {
+          if (m[1] === "ER") flush();
+          else { (cur[m[1]] = cur[m[1]] || []).push(m[2].trim()); last = m[1]; }
+        } else if (last && cur[last]) {
+          cur[last][cur[last].length - 1] += " " + line.trim();
+        }
+      });
+      flush();
+      return recs;
+    }
+
+    function parseNbib(text, db) {
+      const recs = [];
+      let cur = {}, last = null, idx = 0;
+      const flush = () => {
+        const title = (cur.TI || cur.BTI || []).join(" ").trim();
+        const pmid = normPmid((cur.PMID || [""])[0]);
+        if (!title && !pmid) { cur = {}; last = null; return; }
+        idx++;
+        let doi = "";
+        for (const c of [...(cur.LID||[]), ...(cur.AID||[])]) {
+          if (c.toLowerCase().includes("[doi]") || c.trim().startsWith("10.")) { doi = normDoi(c); if (doi) break; }
+        }
+        const ym = ((cur.DP || []).join(" ")).match(/\b(19\d\d|20\d\d)\b/);
+        const pt = (cur.PT || []).join(" ").toLowerCase();
+        recs.push({
+          id: `${db}:${idx}`, db, title,
+          authors: cur.FAU || cur.AU || [],
+          year: ym ? parseInt(ym[1], 10) : null,
+          journal: (cur.JT || cur.TA || []).join(" ").trim(),
+          volume: (cur.VI || []).join(" ").trim(),
+          issue: (cur.IP || []).join(" ").trim(),
+          pages: (cur.PG || []).join(" ").trim(),
+          doi, pmid,
+          abstract: (cur.AB || []).join(" ").trim(),
+          keywords: [...(cur.MH||[]), ...(cur.OT||[])],
+          pubType: (pt.includes("meeting abstract") || pt.includes("congress")) ? "conference" : "journal",
+          sources: [db]
+        });
+        cur = {}; last = null;
+      };
+      text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(line => {
+        if (!line.trim()) { flush(); return; }
+        const m = line.match(/^([A-Z]{2,4})\s*-\s(.*)$/);
+        if (m) {
+          if (m[1].trim() === "PMID" && cur.PMID) flush();
+          const t = m[1].trim();
+          (cur[t] = cur[t] || []).push(m[2].trim()); last = t;
+        } else if (line.startsWith("  ") && last && cur[last]) {
+          cur[last][cur[last].length - 1] += " " + line.trim();
+        }
+      });
+      flush();
+      return recs;
+    }
+
+    function parseCsvLine(line) {
+      const res = []; let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (inQ && line[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+        else if (ch === ',' && !inQ) { res.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      res.push(cur);
+      return res;
+    }
+
+    function parseCsv(text, db) {
+      const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+      if (lines.length < 2) return [];
+      const headers = parseCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+      const recs = [];
+      lines.slice(1).forEach((ln, idx) => {
+        if (!ln.trim()) return;
+        const vals = parseCsvLine(ln);
+        const row = {};
+        headers.forEach((h, i) => { row[h] = (vals[i] || "").trim(); });
+        const pick = (...ks) => { for (const k of ks) if (row[k]) return row[k]; return ""; };
+        const title = pick("title","document title","article title");
+        const doi = normDoi(pick("doi"));
+        const pmid = normPmid(pick("pmid","pubmed id"));
+        if (!title && !doi && !pmid) return;
+        const ym = pick("year","publication year").match(/\b(19\d\d|20\d\d)\b/);
+        recs.push({
+          id: `${db}:${idx+1}`, db, title,
+          authors: pick("authors","author").split(";").map(s=>s.trim()).filter(Boolean),
+          year: ym ? parseInt(ym[1], 10) : null,
+          journal: pick("source title","journal"),
+          volume: pick("volume"), issue: pick("issue"), pages: pick("pages"),
+          doi, pmid, abstract: pick("abstract"),
+          keywords: pick("keywords","author keywords").split(";").map(s=>s.trim()).filter(Boolean),
+          pubType: pick("document type","type").toLowerCase().includes("conference") ? "conference" : "journal",
+          sources: [db]
+        });
+      });
+      return recs;
+    }
+
+    function scoreRec(r) {
+      return (r.doi?4:0) + (r.pmid?3:0) + (r.abstract?4+Math.min(r.abstract.length/1000,2):0) + (r.authors.length?2:0) + (r.journal?1.5:0) + (r.pubType!=="conference"?0.5:0);
+    }
+
+    function mergeRec(kept, rem) {
+      if (!kept.doi && rem.doi) kept.doi = rem.doi;
+      if (!kept.pmid && rem.pmid) kept.pmid = rem.pmid;
+      if ((rem.abstract||"").length > (kept.abstract||"").length) kept.abstract = rem.abstract;
+      if (!kept.journal && rem.journal) kept.journal = rem.journal;
+      const kwSet = new Set(kept.keywords.map(k => k.toLowerCase()));
+      rem.keywords.forEach(k => { if (!kwSet.has(k.toLowerCase())) { kept.keywords.push(k); kwSet.add(k.toLowerCase()); } });
+      rem.sources.forEach(s => { if (!kept.sources.includes(s)) kept.sources.push(s); });
+    }
+
+    let lastExport = { rayyan: "", ris: "", prisma: "" };
+
+    function runDeduplication(allRecs) {
+      const fuzzyTh = parseFloat(document.getElementById("fuzzy-th").value) || 0.94;
+      const reviewTh = parseFloat(document.getElementById("review-th").value) || 0.88;
+      const keepConf = document.getElementById("keep-conf").checked;
+
+      const perDb = {};
+      const working = allRecs.map(r => { perDb[r.db] = (perDb[r.db] || 0) + 1; return JSON.parse(JSON.stringify(r)); });
+      const order = working.map((_, i) => i).sort((a, b) => scoreRec(working[b]) - scoreRec(working[a]) || a - b);
+      const removed = new Set();
+      const stages = { exact_doi: 0, exact_pmid: 0, exact_title_year_author: 0, fuzzy_title_guarded: 0 };
+      const borderline = [];
+      const seenB = new Set();
+      const nTitles = working.map(r => normTitle(r.title));
+      const surs = working.map(r => firstSurname(r.authors));
+      const confMismatch = (a, b) => keepConf && ((a.pubType === "conference") !== (b.pubType === "conference"));
+      const yrOk = (a, b) => a.year == null || b.year == null || Math.abs(a.year - b.year) <= 1;
+
+      const doiMap = new Map();
+      order.forEach(i => {
+        const r = working[i];
+        if (!r.doi) return;
+        if (doiMap.has(r.doi)) {
+          const k = doiMap.get(r.doi);
+          if (noticeMarkers(r.title) === noticeMarkers(working[k].title) && !confMismatch(working[k], r)) {
+            mergeRec(working[k], r); removed.add(i); stages.exact_doi++;
+          }
+        } else doiMap.set(r.doi, i);
+      });
+
+      const pmidMap = new Map();
+      order.forEach(i => {
+        if (removed.has(i) || !working[i].pmid) return;
+        const r = working[i];
+        if (pmidMap.has(r.pmid)) {
+          const k = pmidMap.get(r.pmid);
+          if (noticeMarkers(r.title) === noticeMarkers(working[k].title)) {
+            mergeRec(working[k], r); removed.add(i); stages.exact_pmid++;
+          }
+        } else pmidMap.set(r.pmid, i);
+      });
+
+      const tMap = new Map();
+      order.forEach(i => {
+        if (removed.has(i) || nTitles[i].length < 15) return;
+        const list = tMap.get(nTitles[i]) || [];
+        for (const k of list) {
+          const kr = working[k], cr = working[i];
+          if (hasConflict(kr.title, cr.title)) continue;
+          if (confMismatch(kr, cr)) {
+            const key = `${kr.id}|${cr.id}`;
+            if (!seenB.has(key)) { seenB.add(key); borderline.push({a:kr, b:cr, sim:1.0, reason:"Conference abstract vs. journal article (kept distinct per Cochrane guidance)"}); }
+            continue;
+          }
+          if (!yrOk(kr, cr)) continue;
+          if (surs[k] && surs[i] && surs[k] !== surs[i]) continue;
+          mergeRec(kr, cr); removed.add(i); stages.exact_title_year_author++; return;
+        }
+        list.push(i); tMap.set(nTitles[i], list);
+      });
+
+      const surv = order.filter(i => !removed.has(i));
+      for (let idxA = 0; idxA < surv.length; idxA++) {
+        const k = surv[idxA];
+        if (removed.has(k) || nTitles[k].length < 20) continue;
+        for (let idxB = idxA + 1; idxB < surv.length; idxB++) {
+          const c = surv[idxB];
+          if (removed.has(c) || nTitles[c].length < 20) continue;
+          const kr = working[k], cr = working[c];
+          if (!yrOk(kr, cr)) continue;
+          if (surs[k] && surs[c] && surs[k] !== surs[c]) continue;
+          const sim = diceSim(nTitles[k], nTitles[c]);
+          if (sim < reviewTh) continue;
+          const key = `${kr.id}|${cr.id}`;
+          if (hasConflict(kr.title, cr.title)) {
+            if (!seenB.has(key)) { seenB.add(key); borderline.push({a:kr, b:cr, sim, reason:"Distinct multi-part (Part I/II) or erratum/retraction marker"}); }
+            continue;
+          }
+          const diffDoi = kr.doi && cr.doi && kr.doi !== cr.doi;
+          if (confMismatch(kr, cr) || diffDoi) {
+            if (!seenB.has(key)) { seenB.add(key); borderline.push({a:kr, b:cr, sim, reason: diffDoi ? "Distinct DOIs (possible preprint vs. journal version)" : "Conference vs. journal report"}); }
+            continue;
+          }
+          if (sim >= fuzzyTh) { mergeRec(kr, cr); removed.add(c); stages.fuzzy_title_guarded++; }
+          else if (!seenB.has(key)) { seenB.add(key); borderline.push({a:kr, b:cr, sim, reason:"Near-duplicate between review and merge thresholds"}); }
+        }
+      }
+
+      const unique = working.filter((_, i) => !removed.has(i));
+      const dupTotal = removed.size;
+      renderResults(working.length, perDb, unique, dupTotal, stages, borderline);
+    }
+
+    function renderResults(total, perDb, unique, dupTotal, stages, borderline) {
+      document.getElementById("results-area").classList.remove("hidden");
+      document.getElementById("summary-cards").innerHTML = `
+        <div class="metric-box"><div class="metric-label">Total Retrieved</div><div class="metric-val">${total}</div></div>
+        <div class="metric-box"><div class="metric-label">Duplicates Removed</div><div class="metric-val">${dupTotal}</div></div>
+        <div class="metric-box"><div class="metric-label">Unique for Rayyan</div><div class="metric-val">${unique.length}</div></div>
+        <div class="metric-box"><div class="metric-label">Borderline Retained</div><div class="metric-val">${borderline.length}</div></div>
+      `;
+      const dbStr = Object.entries(perDb).map(([k,v]) => `${k} (n = ${v})`).join(" · ");
+      document.getElementById("prisma-diagram").innerHTML = `
+        <div class="flow-box"><strong>Records identified from databases (n = ${total}):</strong><br/>${dbStr}</div>
+        <div class="flow-arrow">&darr; &nbsp; Duplicate records removed via prisma-ris-dedup (n = ${dupTotal})</div>
+        <div class="flow-box" style="background:var(--ok-bg);border-color:#059669;"><strong>Unique records advancing to Rayyan title/abstract screening (n = ${unique.length})</strong></div>
+      `;
+      document.getElementById("stage-table").innerHTML = `
+        <table><thead><tr><th>Deduplication Stage</th><th>Merged Records (n)</th></tr></thead><tbody>
+          <tr><td>Stage 1: Exact Canonical DOI</td><td>${stages.exact_doi}</td></tr>
+          <tr><td>Stage 2: Exact Canonical PMID</td><td>${stages.exact_pmid}</td></tr>
+          <tr><td>Stage 3: Exact Normalized Title + Year (&plusmn;1) + First Author</td><td>${stages.exact_title_year_author}</td></tr>
+          <tr><td>Stage 4: Guarded Fuzzy Title Match</td><td>${stages.fuzzy_title_guarded}</td></tr>
+        </tbody></table>`;
+
+      document.getElementById("borderline-table").innerHTML = borderline.length ? `
+        <table><thead><tr><th>Record A</th><th>Record B</th><th>Similarity</th><th>Reason Preserved</th></tr></thead><tbody>
+          ${borderline.map(b => `<tr><td>${b.a.id}: ${b.a.title}</td><td>${b.b.id}: ${b.b.title}</td><td>${b.sim.toFixed(3)}</td><td>${b.reason}</td></tr>`).join("")}
+        </tbody></table>` : "";
+
+      document.getElementById("records-preview").innerHTML = `
+        <table><thead><tr><th>Key</th><th>Title</th><th>Year</th><th>DOI / PMID</th><th>Merged Sources</th></tr></thead><tbody>
+          ${unique.map((r, i) => `<tr><td>REF-${String(i+1).padStart(4,"0")}</td><td><strong>${r.title}</strong></td><td>${r.year ?? "-"}</td><td>${r.doi || "-"}<br/>${r.pmid ? "PMID: "+r.pmid : ""}</td><td>${r.sources.join(", ")}</td></tr>`).join("")}
+        </tbody></table>`;
+
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const cols = ["key","title","authors","journal","issn","volume","issue","pages","year","publisher","url","abstract","notes","doi","keywords"];
+      lastExport.rayyan = [cols.join(","), ...unique.map((r, i) => [
+        `REF-${String(i+1).padStart(5,"0")}`, r.title, r.authors.join("; "), r.journal, "", r.volume, r.issue, r.pages,
+        r.year ?? "", "", r.doi ? `https://doi.org/${r.doi}` : "", r.abstract,
+        `Sources: ${r.sources.join(", ")}${r.pmid ? " | PMID: "+r.pmid : ""}${r.pubType==="conference" ? " | Type: Conference Abstract" : ""}`,
+        r.doi, r.keywords.join("; ")
+      ].map(esc).join(","))].join("\n");
+
+      lastExport.ris = unique.map(r => [
+        `TY  - ${r.pubType === "conference" ? "CONF" : "JOUR"}`,
+        `TI  - ${r.title}`,
+        ...r.authors.map(a => `AU  - ${a}`),
+        r.year ? `PY  - ${r.year}` : "",
+        r.journal ? `JO  - ${r.journal}` : "",
+        r.doi ? `DO  - ${r.doi}` : "",
+        r.pmid ? `PM  - ${r.pmid}` : "",
+        r.abstract ? `AB  - ${r.abstract}` : "",
+        `N1  - Sources: ${r.sources.join(", ")}`,
+        "ER  - \n"
+      ].filter(Boolean).join("\n")).join("\n");
+
+      lastExport.prisma = `# PRISMA 2020 Identification Report\n\n- **Total records identified:** ${total} (${dbStr})\n- **Duplicate records removed before screening (prisma-ris-dedup):** ${dupTotal}\n  - Stage 1 (Exact DOI): ${stages.exact_doi}\n  - Stage 2 (Exact PMID): ${stages.exact_pmid}\n  - Stage 3 (Exact Title + Year + Author): ${stages.exact_title_year_author}\n  - Stage 4 (Guarded Fuzzy): ${stages.fuzzy_title_guarded}\n- **Unique records screened:** ${unique.length}\n`;
+    }
+
+    async function handleFiles(e) {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      let recs = [];
+      for (const f of files) {
+        const txt = await f.text();
+        const db = inferDb(f.name);
+        const ext = f.name.split(".").pop().toLowerCase();
+        if (ext === "csv") recs = recs.concat(parseCsv(txt, db));
+        else if (ext === "nbib" || ext === "medline" || /^PMID-\s*\d+/m.test(txt)) recs = recs.concat(parseNbib(txt, db));
+        else recs = recs.concat(parseRis(txt, db));
+      }
+      runDeduplication(recs);
+    }
+
+    function downloadFile(kind) {
+      const map = {
+        rayyan: ["rayyan_screening_ready.csv", "text/csv;charset=utf-8;", lastExport.rayyan],
+        ris: ["deduplicated_references.ris", "application/x-research-info-systems;charset=utf-8;", lastExport.ris],
+        prisma: ["prisma_2020_identification.md", "text/markdown;charset=utf-8;", lastExport.prisma]
+      };
+      const [name, mime, content] = map[kind];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+      a.download = name;
+      a.click();
+    }
+
+    function runBuiltInDemo() {
+      const pubmed = `PMID- 36747081\nTI  - Actin cytoskeleton vulnerability to disulfide stress mediates disulfidptosis.\nFAU - Liu, Xiaoguang\nDP  - 2023 Mar\nJT  - Nature cell biology\nLID - 10.1038/s41556-023-01091-2 [doi]\nAB  - High SLC7A11 expression under glucose starvation induces disulfidptosis.\nMH  - Cell Death\nPT  - Journal Article\n\nPMID- 39100201\nTI  - Targeting ferroptosis and disulfidptosis in triple-negative breast cancer: Part I preclinical screening.\nFAU - Zhang, Wei\nDP  - 2025 Nov\nLID - 10.1158/1535-7163.MCT-25-0101 [doi]\nPT  - Journal Article\n\nPMID- 39100202\nTI  - Targeting ferroptosis and disulfidptosis in triple-negative breast cancer: Part II in vivo xenograft efficacy.\nFAU - Zhang, Wei\nDP  - 2025 Dec\nLID - 10.1158/1535-7163.MCT-25-0102 [doi]\nPT  - Journal Article\n\nPMID- 39455810\nTI  - Crosstalk between cuproptosis, ferroptosis, and disulfidptosis in solid tumors.\nFAU - Hassan, Tarek\nDP  - 2025 Dec\nJT  - Seminars in cancer biology\nPT  - Journal Article\n`;
+      const scopus = `TY  - JOUR\nTI  - Actin cytoskeleton vulnerability to disulfide stress mediates disulfidptosis\nAU  - Liu, X.\nPY  - 2023\nJO  - Nature Cell Biology\nDO  - https://doi.org/10.1038/s41556-023-01091-2\nAB  - Detailed Scopus abstract on SLC7A11, NADPH depletion, and actin disulfide bonding in disulfidptosis.\nKW  - Disulfidptosis\nER  - \n\nTY  - JOUR\nTI  - Crosstalk between cuproptosis, ferroptosis and disulfidptosis in solid tumours\nAU  - Hassan, T.\nPY  - 2026\nJO  - Seminars in Cancer Biology\nAB  - Synthesis of non-apoptotic regulated cell death pathways across solid tumors.\nER  - \n\nTY  - JOUR\nTI  - Metabolic vulnerabilities of SLC7A11-high renal cell carcinoma to GLUT inhibitors\nAU  - Wang, Jun\nPY  - 2026\nJO  - Clinical Cancer Research\nDO  - 10.1158/1078-0432.CCR-25-3310\nER  - \n`;
+      const embase = `TY  - JOUR\nTI  - [Actin cytoskeleton vulnerability to disulfide stress mediates disulfidptosis] [Article in English]\nAU  - Liu X\nPY  - 2023\nDO  - 10.1038/S41556-023-01091-2.\nER  - \n\nTY  - CONF\nTI  - Metabolic vulnerabilities of SLC7A11-high renal cell carcinoma to GLUT inhibitors\nAU  - Wang, Jun\nPY  - 2025\nJO  - Journal of Clinical Oncology\nM3  - Conference Abstract\nER  - \n\nTY  - JOUR\nTI  - Pyroptosis and ferroptosis gene signatures stratify survival in hepatocellular carcinoma\nAU  - El-Sayed, Nadia\nPY  - 2026\nDO  - 10.1111/liv.16044\nER  - \n`;
+      const cochrane = `PMID,Title,Authors,Publication Year,Journal,DOI\n39100201,"Targeting ferroptosis and disulfidptosis in triple-negative breast cancer: Part I preclinical screening","Zhang, Wei",2025,"Molecular Cancer Therapeutics",10.1158/1535-7163.MCT-25-0101\n,"Randomized phase II trial of glutathione-depleting therapy in refractory ovarian cancer","Kamel, Omar",2026,"Gynecologic Oncology",10.1016/j.ygyno.2026.01.015\n`;
+      const all = [
+        ...parseNbib(pubmed, "PubMed"),
+        ...parseRis(scopus, "Scopus"),
+        ...parseRis(embase, "Embase"),
+        ...parseCsv(cochrane, "Cochrane")
+      ];
+      runDeduplication(all);
+    }
+
+    runBuiltInDemo();
+  </script>
+</body>
+</html>
